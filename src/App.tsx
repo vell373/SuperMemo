@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { TabBar } from './components/TabBar';
 import { MemoTab } from './components/MemoTab';
 import { TodoTab } from './components/TodoTab';
@@ -22,7 +22,6 @@ export default function App() {
       if (tab) setActiveTab(tab);
       if (savedOpacity != null) {
         setOpacity(savedOpacity);
-        window.electronAPI.setWindowOpacity(savedOpacity / 100);
       }
       setLoaded(true);
     });
@@ -46,17 +45,22 @@ export default function App() {
 
   const handleOpacityChange = useCallback((value: number) => {
     setOpacity(value);
-    window.electronAPI.setWindowOpacity(value / 100);
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
       window.electronAPI.store.set('windowOpacity', value);
     }, 300);
   }, []);
 
+  const bgStyle = useMemo(() => {
+    const alpha = Math.round((opacity / 100) * 0.95 * 255).toString(16).padStart(2, '0');
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return { backgroundColor: isDark ? `#1C1C1E${alpha}` : `#FAFAFA${alpha}` };
+  }, [opacity]);
+
   if (!loaded) return null;
 
   return (
-    <div className="flex flex-col h-screen bg-[#FAFAFA]/95 dark:bg-[#1C1C1E]/95 backdrop-blur-[20px]">
+    <div className="flex flex-col h-screen backdrop-blur-[20px]" style={bgStyle}>
       {/* ヘッダー（タイトルバー + タブ） */}
       <div className="drag-region flex items-end justify-between px-4 pt-3 pb-0 h-[52px] flex-shrink-0">
         <TabBar activeTab={activeTab} onTabChange={handleTabChange} />

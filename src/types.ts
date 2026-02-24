@@ -14,6 +14,9 @@ export interface ElectronAPI {
     close: () => void;
   };
   setWindowOpacity: (opacity: number) => void;
+  memo: {
+    download: (title: string, content: string) => Promise<boolean>;
+  };
 }
 
 declare global {

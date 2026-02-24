@@ -7,8 +7,9 @@ export function MemoTab() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [isPreview, setIsPreview] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     Promise.all([
@@ -38,6 +39,18 @@ export function MemoTab() {
     const value = e.target.value;
     setContent(value);
     saveData(title, value);
+  };
+
+  const handleDownload = () => {
+    window.electronAPI.memo.download(title, content);
+  };
+
+  const handleCopy = () => {
+    const text = title ? `${title}\n\n${content}` : content;
+    navigator.clipboard.writeText(text).then(() => {
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    });
   };
 
   const handleInsert = (before: string, after: string) => {
@@ -70,6 +83,9 @@ export function MemoTab() {
         onInsert={handleInsert}
         isPreview={isPreview}
         onTogglePreview={() => setIsPreview(!isPreview)}
+        onCopy={handleCopy}
+        onDownload={handleDownload}
+        isCopied={isCopied}
       />
       <div className="flex-1 overflow-auto">
         {isPreview ? (

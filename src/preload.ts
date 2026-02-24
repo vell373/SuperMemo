@@ -10,4 +10,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     close: () => ipcRenderer.send('window:close'),
   },
   setWindowOpacity: (opacity: number) => ipcRenderer.send('window:setOpacity', opacity),
+  memo: {
+    download: (title: string, content: string) => ipcRenderer.invoke('memo:download', title, content),
+  },
 });

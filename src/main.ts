@@ -1,5 +1,6 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import path from 'node:path';
+import fs from 'node:fs/promises';
 import started from 'electron-squirrel-startup';
 import Store from 'electron-store';
 
@@ -36,8 +37,7 @@ const createWindow = () => {
     alwaysOnTop: true,
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 12, y: 12 },
-    vibrancy: 'under-window',
-    visualEffectState: 'active',
+    transparent: true,
     backgroundColor: '#00000000',
     roundedCorners: true,
     webPreferences: {
@@ -84,6 +84,19 @@ ipcMain.on('window:close', () => {
 
 ipcMain.on('window:setOpacity', (_event, opacity: number) => {
   mainWindow?.setOpacity(opacity);
+});
+
+ipcMain.handle('memo:download', async (_event, title: string, content: string) => {
+  const result = await dialog.showOpenDialog(mainWindow!, {
+    title: '保存先フォルダを選択',
+    properties: ['openDirectory'],
+  });
+  if (result.canceled || result.filePaths.length === 0) return false;
+
+  const fileName = (title || '無題のメモ') + '.md';
+  const filePath = path.join(result.filePaths[0], fileName);
+  await fs.writeFile(filePath, content, 'utf-8');
+  return true;
 });
 
 app.on('ready', createWindow);
